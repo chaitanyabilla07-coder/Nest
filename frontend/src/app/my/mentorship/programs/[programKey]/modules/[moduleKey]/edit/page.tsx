@@ -125,16 +125,13 @@ const EditModulePage = () => {
         key: moduleKey,
         labels: parseCommaSeparated(formData!.labels),
         menteeCanManageDeadlines: formData!.menteeCanManageDeadlines,
+        mentorLogins: parseCommaSeparated(formData!.mentorLogins),
         name: formData!.name,
         programKey: programKey,
         projectId: formData!.projectId,
         projectName: formData!.projectName,
         startedAt: formData!.startedAt || '',
         tags: parseCommaSeparated(formData!.tags),
-      }
-
-      if (isAdmin) {
-        input.mentorLogins = parseCommaSeparated(formData!.mentorLogins)
       }
 
       const result = await updateModule({

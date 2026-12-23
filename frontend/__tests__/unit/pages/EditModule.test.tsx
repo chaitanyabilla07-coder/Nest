@@ -473,4 +473,65 @@ describe('EditModulePage', () => {
       )
     })
   })
+  it('allows a module mentor who is not an admin to update mentorLogins', async () => {
+    ;(useSession as jest.Mock).mockReturnValue({
+      data: { user: { login: 'mentor1' } },
+      status: 'authenticated',
+    })
+    ;(useQuery as unknown as jest.Mock).mockReturnValue({
+      loading: false,
+      data: {
+        managementProgram: {
+          admins: [{ login: 'admin-user' }],
+        },
+        managementModule: {
+          name: 'Existing Module',
+          description: 'Old description',
+          experienceLevel: ExperienceLevelEnum.Intermediate,
+          startedAt: '2025-07-01T00:00:00Z',
+          endedAt: '2025-07-31T00:00:00Z',
+          domains: ['AI'],
+          tags: ['graphql'],
+          projectName: 'Awesome Project',
+          projectId: '123',
+          mentors: [{ login: 'mentor1' }],
+          labels: [],
+        },
+      },
+    })
+    ;(useMutation as unknown as jest.Mock).mockReturnValue([
+      mockUpdateModule.mockResolvedValue({ data: { updateModule: { key: 'test-module' } } }),
+      { loading: false },
+    ])
+
+    render(<EditModulePage />)
+
+    const mentorsInput = await screen.findByLabelText(/Mentor GitHub Usernames/i)
+    expect(mentorsInput).toHaveValue('mentor1')
+
+    fireEvent.change(mentorsInput, {
+      target: { value: 'mentor1, mentor2' },
+    })
+
+    await act(async () => {
+      jest.runAllTimers()
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Save/i }))
+
+    await waitFor(() => {
+      expect(mockUpdateModule).toHaveBeenCalledWith(
+        expect.objectContaining({
+          variables: expect.objectContaining({
+            input: expect.objectContaining({
+              mentorLogins: ['mentor1', 'mentor2'],
+            }),
+          }),
+        })
+      )
+      expect(mockPush).toHaveBeenCalledWith(
+        '/my/mentorship/programs/test-program/modules/test-module'
+      )
+    })
+  })
 })
